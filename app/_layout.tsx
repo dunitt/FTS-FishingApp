@@ -93,7 +93,7 @@ function RootLayoutNav() {
           name="catch/[id]" 
           options={{ 
             title: "Catch Details",
-            presentation: 'card',
+            presentation: 'modal',
           }} 
         />
         <Stack.Screen 

@@ -71,24 +71,23 @@ export default function CameraView() {
 
   const takePicture = async () => {
     if (isCapturing || !cameraRef.current) return;
-    
+
     try {
       setIsCapturing(true);
       if (Platform.OS !== 'web') {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       }
 
-      // Take the picture
       const photo = await cameraRef.current.takePictureAsync();
       
-      // Resize the image to reduce size for AI processing
+
       const manipResult = await manipulateAsync(
         photo.uri,
         [{ resize: { width: 800 } }],
         { format: SaveFormat.JPEG, compress: 0.8, base64: true }
       );
+      
 
-      // Get current location if permission granted
       let location = null;
       if (locationPermission) {
         try {
@@ -102,15 +101,17 @@ export default function CameraView() {
           console.log('Error getting location:', err);
         }
       }
+      
 
-      // Process the image with AI
       const fishData = await recognizeFish(manipResult.base64 || '');
       
-      // Create a temp catch entry
+
       const tempCatch = createTempCatch(fishData, photo.uri, location);
       
-      // Navigate to the result screen
-      router.push(`/catch/${tempCatch.id}?temp=true`);
+
+      router.back();
+      setTimeout(() => router.push(`/catch/${tempCatch.id}?temp=true`), 300);
+      
     } catch (error) {
       console.error('Error taking picture:', error);
     } finally {
@@ -196,7 +197,7 @@ export default function CameraView() {
         ref={cameraRef}
         style={styles.camera}
         facing={facing}
-      >
+      />
         <View style={styles.controlsContainer}>
           <TouchableOpacity 
             style={styles.flipButton} 
@@ -249,7 +250,7 @@ export default function CameraView() {
             ]} />
           </View>
         )}
-      </ExpoCameraView>
+     
       
       {isCapturing && !isVideoMode && (
         <View style={styles.processingOverlay}>

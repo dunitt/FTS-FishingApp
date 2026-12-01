@@ -17,17 +17,21 @@ import { db } from '@/src/firebaseConfig';
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, tab } = useLocalSearchParams<{ id?: string; tab?: string }>();
   const currentUser = useAuthStore((state) => state.user);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const { posts, loadPosts } = useSocialStore();
   const { catches, loadCatches } = useCatchStore();
-  
   const [profileUser, setProfileUser] = useState(currentUser);
   const [isOwnProfile, setIsOwnProfile] = useState(!id);
   const [activeTab, setActiveTab] = useState<'posts' | 'catchbook'>('posts');
   const [showTopBar, setShowTopBar] = useState(false);
   const scrollY = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (tab === 'catchbook' || tab === 'posts') {
+      setActiveTab(tab);
+    }
+  }, [tab]);
   
   const loadOtherUserProfile = async (userId: string) => {
     try {
