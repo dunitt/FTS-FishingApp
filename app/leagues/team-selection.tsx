@@ -41,6 +41,8 @@ export default function TeamSelectionScreen() {
     }
   ];
 
+  const AVAILABLE_TEAM_TYPES: TeamType[]=['solo'];
+
   const handleTeamSelection = (teamType: TeamType) => {
     setSelectedTeamType(teamType);
   };
@@ -51,7 +53,7 @@ export default function TeamSelectionScreen() {
       return;
     }
 
-    Alert.alert(
+    /*Alert.alert(
       'Registration Complete!',
       `You have successfully registered for the Amateur League as a ${teamTypes.find(t => t.id === selectedTeamType)?.title}. Good luck!`,
       [
@@ -60,7 +62,12 @@ export default function TeamSelectionScreen() {
           onPress: () => router.push('/(tabs)')
         }
       ]
-    );
+    );*/
+
+    router.push({
+        pathname: 'leagues/registration-details',
+        params: { team: selectedTeamType },
+    });
   };
 
   return (
@@ -72,15 +79,18 @@ export default function TeamSelectionScreen() {
         {teamTypes.map((teamType) => {
           const IconComponent = teamType.icon;
           const isSelected = selectedTeamType === teamType.id;
+          const isAvailable = AVAILABLE_TEAM_TYPES.includes(teamType.id);
           
           return (
             <TouchableOpacity
               key={teamType.id}
               style={[
                 styles.teamTypeCard,
-                isSelected && styles.selectedTeamTypeCard
+                isSelected && styles.selectedTeamTypeCard,
+                !isAvailable && styles.unavailbleTeamTypeCard,
               ]}
               onPress={() => handleTeamSelection(teamType.id)}
+              disabled={!isAvailable}
             >
               <View style={[
                 styles.teamTypeIcon,
@@ -112,6 +122,10 @@ export default function TeamSelectionScreen() {
               ]}>
                 {teamType.description}
               </Text>
+
+              {!isAvailable && (
+                <Text style={styles.unavailableText}>Not currently available yet</Text>
+              )}
             </TouchableOpacity>
           );
         })}
@@ -220,5 +234,14 @@ const styles = StyleSheet.create({
     color: Colors.card,
     fontSize: 18,
     fontWeight: '600',
+  },
+  unavailbleTeamTypeCard: {
+    opacity: 0.5,
+  },
+  unavailableText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: Colors.textLight,
+    marginTop: 8,
   },
 });
